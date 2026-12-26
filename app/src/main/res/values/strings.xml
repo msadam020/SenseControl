@@ -1,0 +1,7 @@
+<resources>
+    <string name="app_name">SenseControl</string>
+    <string name="accessibility_service_label">SenseControl Gesture &amp; Voice Control</string>
+    <string name="accessibility_service_description">Lets you control your phone hands-free using eye gestures, hand gestures, and voice commands. Performs taps, scrolls, navigation, and displays the floating cursor overlay.</string>
+    <string name="notification_channel_name">SenseControl Active Tracking</string>
+    <string name="notification_channel_desc">Shows when eye, hand, or voice control is active in the background.</string>
+</resources>

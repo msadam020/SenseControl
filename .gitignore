@@ -1,0 +1,16 @@
+# Gradle & Android build artifacts
+.gradle/
+build/
+app/build/
+local.properties
+*.apk
+*.aab
+
+# IDE files
+.idea/
+*.iml
+.DS_Store
+
+# Signing / local secrets
+*.jks
+*.keystore
