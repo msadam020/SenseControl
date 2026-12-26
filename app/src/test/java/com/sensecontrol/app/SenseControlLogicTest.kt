@@ -3,9 +3,11 @@ package com.sensecontrol.app
 import com.sensecontrol.app.core.ControlAction
 import com.sensecontrol.app.core.ParsedVoiceCommand
 import com.sensecontrol.app.vision.DwellClickTracker
+import com.sensecontrol.app.vision.IndexFingerScrollDetector
 import com.sensecontrol.app.voice.VoiceCommandParser
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -82,5 +84,27 @@ class SenseControlLogicTest {
         // Hold for full delay triggers click
         val u4 = tracker.update(0.75f, 0.5f, nowMs = 2850L, delayMs = 1000, enabled = true)
         assertTrue(u4.triggered)
+    }
+
+    @Test
+    fun indexScrollDetector_scrollsUpAndDownWithCooldown() {
+        val detector = IndexFingerScrollDetector(threshold = 0.06f, cooldownMs = 350L)
+        // Initial frame sets anchor
+        assertNull(detector.update(0.50f, true, nowMs = 1000L))
+        // Move finger UP (Y decreases toward top) -> SCROLL UP
+        assertEquals(
+            IndexFingerScrollDetector.ScrollDirection.UP,
+            detector.update(0.35f, true, nowMs = 1100L)
+        )
+        // Within cooldown -> ignored
+        assertNull(detector.update(0.10f, true, nowMs = 1200L))
+        // After cooldown, move finger DOWN (Y increases toward bottom) -> SCROLL DOWN
+        assertEquals(
+            IndexFingerScrollDetector.ScrollDirection.DOWN,
+            detector.update(0.70f, true, nowMs = 1550L)
+        )
+        // Inactive resets cleanly
+        assertNull(detector.update(0.70f, false, nowMs = 1600L))
+        assertNull(detector.update(0.20f, true, nowMs = 1950L))
     }
 }

@@ -218,8 +218,8 @@ class SenseForegroundService : LifecycleService() {
 
     private fun analyzeFrame(imageProxy: ImageProxy) {
         val nowMs = System.currentTimeMillis()
-        // Throttle to ~13 FPS to keep UI smooth and battery usage reasonable
-        if (nowMs - lastFrameMs < 75L) {
+        // Throttle to ~20 FPS for snappy hand/index scroll response
+        if (nowMs - lastFrameMs < 50L) {
             imageProxy.close()
             return
         }
@@ -416,7 +416,9 @@ class SenseForegroundService : LifecycleService() {
         val st = ControlHub.status.value
         val modes = buildList {
             if (settings.eyeEnabled) add("EYE")
-            if (settings.handEnabled) add("HAND")
+            if (settings.handEnabled) {
+                add(if (settings.handIndexScrollMode) "SCROLL" else "HAND")
+            }
             if (settings.voiceEnabled) add("MIC")
         }.joinToString(" · ").ifEmpty { "OFF" }
 

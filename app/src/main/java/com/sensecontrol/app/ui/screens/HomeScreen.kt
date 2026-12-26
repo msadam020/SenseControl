@@ -1,6 +1,8 @@
 package com.sensecontrol.app.ui.screens
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -47,6 +49,7 @@ import com.sensecontrol.app.ui.components.ModeToggleRow
 import com.sensecontrol.app.ui.components.PermissionCheckRow
 import com.sensecontrol.app.ui.components.SectionCard
 import com.sensecontrol.app.ui.theme.AmberAccent
+import com.sensecontrol.app.ui.theme.BorderSubtle
 import com.sensecontrol.app.ui.theme.DangerAccent
 import com.sensecontrol.app.ui.theme.EyeAccent
 import com.sensecontrol.app.ui.theme.HandAccent
@@ -285,14 +288,78 @@ fun HomeScreen(
                     ModeToggleRow(
                         icon = Icons.Rounded.PanTool,
                         title = "Hand Gestures",
-                        subtitle = "Point cursor, pinch tap, peace scroll, swipe & fist",
+                        subtitle = if (settings.handIndexScrollMode) {
+                            "Index finger UP = Scroll Up, DOWN = Scroll Down"
+                        } else {
+                            "Point cursor, pinch tap, peace scroll, swipe & fist"
+                        },
                         accent = HandAccent,
                         checked = settings.handEnabled,
-                        liveBadge = if (status.handDetected) "HAND" else null,
+                        liveBadge = if (status.handDetected) {
+                            if (settings.handIndexScrollMode) "SCROLL" else "HAND"
+                        } else null,
                         onCheckedChange = { enabled ->
                             onUpdateSettings { it.copy(handEnabled = enabled) }
                         }
                     )
+                    if (settings.handEnabled) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            val scrollSelected = settings.handIndexScrollMode
+                            Box(
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .clip(RoundedCornerShape(10.dp))
+                                    .background(
+                                        if (scrollSelected) HandAccent.copy(alpha = 0.22f) else SurfaceCardAlt
+                                    )
+                                    .border(
+                                        1.dp,
+                                        if (scrollSelected) HandAccent else BorderSubtle,
+                                        RoundedCornerShape(10.dp)
+                                    )
+                                    .clickable {
+                                        onUpdateSettings { it.copy(handIndexScrollMode = true) }
+                                    }
+                                    .padding(vertical = 8.dp),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Text(
+                                    text = "☝️ Index Scroll ↑↓",
+                                    color = if (scrollSelected) HandAccent else TextSecondary,
+                                    fontSize = 12.sp,
+                                    fontWeight = FontWeight.SemiBold
+                                )
+                            }
+                            Box(
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .clip(RoundedCornerShape(10.dp))
+                                    .background(
+                                        if (!scrollSelected) HandAccent.copy(alpha = 0.22f) else SurfaceCardAlt
+                                    )
+                                    .border(
+                                        1.dp,
+                                        if (!scrollSelected) HandAccent else BorderSubtle,
+                                        RoundedCornerShape(10.dp)
+                                    )
+                                    .clickable {
+                                        onUpdateSettings { it.copy(handIndexScrollMode = false) }
+                                    }
+                                    .padding(vertical = 8.dp),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Text(
+                                    text = "Cursor Mode",
+                                    color = if (!scrollSelected) HandAccent else TextSecondary,
+                                    fontSize = 12.sp,
+                                    fontWeight = FontWeight.SemiBold
+                                )
+                            }
+                        }
+                    }
                     ModeToggleRow(
                         icon = Icons.Rounded.Mic,
                         title = "Voice Control",

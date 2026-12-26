@@ -137,6 +137,20 @@ fun GesturesScreen(
                     )
                     Spacer(Modifier.height(6.dp))
                     GestureMappingRow(
+                        gestureTitle = "Index Finger Up",
+                        gestureHint = "Move index finger upward (Scroll Mode)",
+                        selectedAction = settings.handIndexUp,
+                        accent = HandAccent
+                    ) { action -> onUpdateSettings { it.copy(handIndexUp = action) } }
+                    HorizontalDivider(color = BorderSubtle)
+                    GestureMappingRow(
+                        gestureTitle = "Index Finger Down",
+                        gestureHint = "Move index finger downward (Scroll Mode)",
+                        selectedAction = settings.handIndexDown,
+                        accent = HandAccent
+                    ) { action -> onUpdateSettings { it.copy(handIndexDown = action) } }
+                    HorizontalDivider(color = BorderSubtle)
+                    GestureMappingRow(
                         gestureTitle = "Pinch (Thumb + Index)",
                         gestureHint = "Bring tips together to trigger action",
                         selectedAction = settings.handPinch,

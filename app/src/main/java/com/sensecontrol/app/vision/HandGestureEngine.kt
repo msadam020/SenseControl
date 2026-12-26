@@ -58,6 +58,7 @@ class HandGestureEngine(context: Context) {
 
     private var peaceAnchorY = 0f
     private var peaceActive = false
+    private val indexScrollDetector = IndexFingerScrollDetector(threshold = 0.06f, cooldownMs = 380L)
 
     private var swipeAnchorX = 0f
     private var swipeAnchorTimeMs = 0L
@@ -128,31 +129,57 @@ class HandGestureEngine(context: Context) {
             isPinching = false
         }
 
-        // 3. Peace sign vertical move → Scroll Up / Down
-        if (detectedAction == null && isPeace) {
-            if (!peaceActive) {
-                peaceActive = true
-                peaceAnchorY = wrist.y()
+        val isIndexScrollPose = indexUp && !ringUp && !pinkyUp
+        // In scroll mode, moving index finger up/down scrolls directly (no cursor jump)
+        if (settings.handIndexScrollMode) {
+            val scrollDir = if (detectedAction == null) {
+                indexScrollDetector.update(
+                    rawFingerY = indexTip.y(),
+                    isIndexGestureActive = isIndexScrollPose && !isPinching,
+                    nowMs = safeTs
+                )
             } else {
-                val dy = wrist.y() - peaceAnchorY
-                if (abs(dy) > 0.085f && safeTs - lastGestureMs > 620L) {
-                    peaceAnchorY = wrist.y()
-                    if (dy < 0f) {
-                        detectedGesture = "Peace Up"
-                        detectedAction = settings.handPeaceUp
-                    } else {
-                        detectedGesture = "Peace Down"
-                        detectedAction = settings.handPeaceDown
-                    }
-                    lastGestureMs = safeTs
+                indexScrollDetector.update(indexTip.y(), isIndexGestureActive = false, nowMs = safeTs)
+            }
+            if (scrollDir != null) {
+                if (scrollDir == IndexFingerScrollDetector.ScrollDirection.UP) {
+                    detectedGesture = "Index ↑"
+                    detectedAction = settings.handIndexUp
+                } else {
+                    detectedGesture = "Index ↓"
+                    detectedAction = settings.handIndexDown
                 }
+                lastGestureMs = safeTs
             }
         } else {
-            peaceActive = false
+            indexScrollDetector.reset()
+            // 3. Peace sign vertical move → Scroll Up / Down (Cursor Mode)
+            if (detectedAction == null && isPeace) {
+                if (!peaceActive) {
+                    peaceActive = true
+                    peaceAnchorY = wrist.y()
+                } else {
+                    val dy = wrist.y() - peaceAnchorY
+                    if (abs(dy) > 0.085f && safeTs - lastGestureMs > 620L) {
+                        peaceAnchorY = wrist.y()
+                        if (dy < 0f) {
+                            detectedGesture = "Peace Up"
+                            detectedAction = settings.handPeaceUp
+                        } else {
+                            detectedGesture = "Peace Down"
+                            detectedAction = settings.handPeaceDown
+                        }
+                        lastGestureMs = safeTs
+                    }
+                }
+            } else {
+                peaceActive = false
+            }
         }
 
-        // 4. Quick horizontal swipe (open hand / pointing) → Back / Recents
-        if (detectedAction == null && (allFourExtended || isPointing)) {
+        // 4. Quick horizontal swipe (open hand, or pointing in cursor mode) → Back / Recents
+        val allowSwipe = allFourExtended || (!settings.handIndexScrollMode && isPointing)
+        if (detectedAction == null && allowSwipe) {
             if (swipeAnchorTimeMs == 0L || safeTs - swipeAnchorTimeMs > 420L) {
                 swipeAnchorX = wrist.x()
                 swipeAnchorTimeMs = safeTs
@@ -222,10 +249,11 @@ class HandGestureEngine(context: Context) {
             thumbsDownStartMs = 0L
         }
 
+        val showHandCursor = !settings.handIndexScrollMode && (isPointing || isPinching)
         return HandGestureResult(
             handDetected = true,
-            cursorX = if (isPointing || isPinching) smoothX else null,
-            cursorY = if (isPointing || isPinching) smoothY else null,
+            cursorX = if (showHandCursor) smoothX else null,
+            cursorY = if (showHandCursor) smoothY else null,
             gestureName = detectedGesture,
             action = detectedAction
         )
@@ -248,6 +276,7 @@ class HandGestureEngine(context: Context) {
         thumbsUpStartMs = 0L
         thumbsDownStartMs = 0L
         peaceActive = false
+        indexScrollDetector.reset()
         swipeAnchorTimeMs = 0L
         isPinching = false
     }

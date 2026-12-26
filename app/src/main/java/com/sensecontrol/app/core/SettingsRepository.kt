@@ -31,6 +31,9 @@ data class ControlSettings(
     val eyeLookDown: ControlAction = ControlAction.SCROLL_DOWN,
 
     // Hand gesture bindings
+    val handIndexScrollMode: Boolean = true,
+    val handIndexUp: ControlAction = ControlAction.SCROLL_UP,
+    val handIndexDown: ControlAction = ControlAction.SCROLL_DOWN,
     val handPinch: ControlAction = ControlAction.TAP_CURSOR,
     val handPeaceUp: ControlAction = ControlAction.SCROLL_UP,
     val handPeaceDown: ControlAction = ControlAction.SCROLL_DOWN,
@@ -81,6 +84,9 @@ class SettingsRepository(context: Context) {
             eyeLongClose = loadAction("eyeLongClose", d.eyeLongClose),
             eyeLookUp = loadAction("eyeLookUp", d.eyeLookUp),
             eyeLookDown = loadAction("eyeLookDown", d.eyeLookDown),
+            handIndexScrollMode = prefs.getBoolean("handIndexScrollMode", d.handIndexScrollMode),
+            handIndexUp = loadAction("handIndexUp", d.handIndexUp),
+            handIndexDown = loadAction("handIndexDown", d.handIndexDown),
             handPinch = loadAction("handPinch", d.handPinch),
             handPeaceUp = loadAction("handPeaceUp", d.handPeaceUp),
             handPeaceDown = loadAction("handPeaceDown", d.handPeaceDown),
@@ -117,6 +123,9 @@ class SettingsRepository(context: Context) {
             .putString("eyeLongClose", s.eyeLongClose.name)
             .putString("eyeLookUp", s.eyeLookUp.name)
             .putString("eyeLookDown", s.eyeLookDown.name)
+            .putBoolean("handIndexScrollMode", s.handIndexScrollMode)
+            .putString("handIndexUp", s.handIndexUp.name)
+            .putString("handIndexDown", s.handIndexDown.name)
             .putString("handPinch", s.handPinch.name)
             .putString("handPeaceUp", s.handPeaceUp.name)
             .putString("handPeaceDown", s.handPeaceDown.name)

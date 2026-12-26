@@ -104,9 +104,9 @@ class SenseAccessibilityService : AccessibilityService() {
                 dispatchTap(tx, ty)
             }
             ControlAction.SCROLL_DOWN ->
-                dispatchSwipe(w * 0.5f, h * 0.72f, w * 0.5f, h * 0.28f, 280L)
+                dispatchSwipe(w * 0.5f, h * 0.78f, w * 0.5f, h * 0.22f, 210L)
             ControlAction.SCROLL_UP ->
-                dispatchSwipe(w * 0.5f, h * 0.28f, w * 0.5f, h * 0.72f, 280L)
+                dispatchSwipe(w * 0.5f, h * 0.22f, w * 0.5f, h * 0.78f, 210L)
             ControlAction.SCROLL_LEFT ->
                 dispatchSwipe(w * 0.22f, h * 0.5f, w * 0.80f, h * 0.5f, 260L)
             ControlAction.SCROLL_RIGHT ->
